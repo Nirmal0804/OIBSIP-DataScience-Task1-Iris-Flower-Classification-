@@ -445,43 +445,6 @@ def visualize_feature_importance(
     print(importance_frame)
 
 
-def get_user_measurements() -> pd.DataFrame:
-    """Collect Iris measurements from the user for prediction."""
-    print("\n=== New Sample Prediction ===")
-    print("Enter the flower measurements below.")
-
-    sepal_length = float(input("Sepal Length: "))
-    sepal_width = float(input("Sepal Width: "))
-    petal_length = float(input("Petal Length: "))
-    petal_width = float(input("Petal Width: "))
-
-    return pd.DataFrame(
-        [
-            [sepal_length, sepal_width, petal_length, petal_width],
-        ],
-        columns=["SepalLengthCm", "SepalWidthCm", "PetalLengthCm", "PetalWidthCm"],
-    )
-
-
-def make_prediction(
-    best_model: object,
-    encoder: LabelEncoder | None,
-    feature_names: list[str],
-) -> None:
-    """Predict the Iris species for a user-provided sample."""
-    sample_frame = get_user_measurements()
-    sample_frame = sample_frame[feature_names]
-
-    prediction = best_model.predict(sample_frame)[0]
-
-    if encoder is not None:
-        predicted_species = encoder.inverse_transform([prediction])[0]
-    else:
-        predicted_species = prediction
-
-    print("\nPrediction Result")
-    print(f"Predicted label: {prediction}")
-    print(f"Predicted species: {predicted_species}")
 
 
 def save_best_model(model: object, model_name: str) -> Path:
@@ -523,7 +486,6 @@ def main() -> None:
     accuracy_results = evaluate_models(trained_models, x_test, y_test, encoder)
     comparison_frame, best_model_name, best_accuracy = compare_models(accuracy_results)
     visualize_feature_importance(trained_models, best_model_name, list(features.columns))
-    make_prediction(trained_models[best_model_name], encoder, list(features.columns))
     save_best_model(trained_models[best_model_name], best_model_name)
 
     
